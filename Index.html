@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Safety Wolves | Dashboard Ejecutivo</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: radial-gradient(circle at 15% 20%, #07111f, #03070f);
+            background-attachment: fixed;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding-bottom: 30px;
+            position: relative;
+        }
+        
+        /* REJILLA SUTIL */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(45, 168, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(45, 168, 255, 0.03) 1px, transparent 1px);
+            background-size: 45px 45px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(45, 168, 255, 0.05), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .glass {
+            background: linear-gradient(145deg, rgba(8, 16, 30, 0.88), rgba(3, 7, 15, 0.94));
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            border: 1px solid rgba(45, 168, 255, 0.2);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(45, 168, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .glass:hover {
+            border-color: rgba(45, 168, 255, 0.35);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 8px rgba(45, 168, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .header-glass {
+            background: linear-gradient(145deg, rgba(8, 16, 30, 0.92), rgba(3, 7, 15, 0.96));
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(45, 168, 255, 0.2);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(45, 168, 255, 0.05);
+            padding: 15px 0;
+            margin-bottom: 25px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-glass::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(45, 168, 255, 0.4), rgba(124, 199, 255, 0.4), rgba(45, 168, 255, 0.4), transparent);
+        }
+        
+        .logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(45, 168, 255, 0.35);
+            box-shadow: 0 0 12px rgba(45, 168, 255, 0.15), 0 0 0 4px rgba(5, 11, 26, 0.8);
+            transition: 0.3s;
+        }
+        
+        .logo:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 18px rgba(45, 168, 255, 0.25);
+        }
+        
+        .stat-card {
+            background: linear-gradient(145deg, rgba(8, 16, 30, 0.88), rgba(3, 7, 15, 0.94));
+            border-radius: 24px;
+            padding: 20px;
+            border-left: 4px solid #2d8eff;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 15%;
+            width: 70%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(45, 168, 255, 0.3), rgba(124, 199, 255, 0.3), transparent);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-left-color: #6cb4dc;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 8px rgba(45, 168, 255, 0.1);
+        }
+        
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF, #B8DEF5, #6CB4DC);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        
+        @media (min-width: 768px) {
+            .stat-number { font-size: 2.5rem; }
+        }
+        
+        .badge-norte {
+            background: linear-gradient(135deg, rgba(45, 168, 255, 0.2), rgba(45, 168, 255, 0.05));
+            color: #8CC9F0;
+            border: 1px solid rgba(45, 168, 255, 0.3);
+            border-radius: 30px;
+            padding: 5px 14px;
+            font-weight: 700;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .badge-sur {
+            background: linear-gradient(135deg, rgba(0, 180, 150, 0.2), rgba(0, 180, 150, 0.05));
+            color: #6CD4C0;
+            border: 1px solid rgba(0, 200, 160, 0.3);
+            border-radius: 30px;
+            padding: 5px 14px;
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+        
+        .badge-puesto {
+            background: rgba(45, 168, 255, 0.12);
+            color: #8CC9F0;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border: 1px solid rgba(45, 168, 255, 0.2);
+        }
+        
+        .folio-badge {
+            font-family: 'Courier New', monospace;
+            background: rgba(45, 168, 255, 0.12);
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #AAD4F0;
+        }
+        
+        .badge-vigente {
+            background: rgba(0, 255, 136, 0.15);
+            color: #5FE0A0;
+            border-radius: 30px;
+            padding: 5px 14px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+        
+        .badge-por-vencer {
+            background: rgba(255, 180, 0, 0.15);
+            color: #FFC857;
+            border-radius: 30px;
+            padding: 5px 14px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border: 1px solid rgba(255, 180, 0, 0.3);
+        }
+        
+        .badge-vencido {
+            background: rgba(255, 70, 70, 0.15);
+            color: #FF7A7A;
+            border-radius: 30px;
+            padding: 5px 14px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border: 1px solid rgba(255, 70, 70, 0.4);
+            animation: pulseSoft 1.2s infinite;
+        }
+        
+        @keyframes pulseSoft {
+            0%, 100% { opacity: 1; text-shadow: 0 0 2px rgba(255,70,70,0.3);}
+            50% { opacity: 0.85; text-shadow: 0 0 6px rgba(255,70,70,0.5);}
+        }
+        
+        .table-pro {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+        
+        .table-pro thead th {
+            background: rgba(3, 7, 15, 0.9);
+            color: #8CC9F0;
+            font-weight: 700;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            padding: 14px 8px;
+            border: none;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        @media (min-width: 768px) {
+            .table-pro thead th { font-size: 0.7rem; padding: 15px 10px; }
+        }
+        
+        .table-pro tbody tr {
+            background: linear-gradient(90deg, rgba(8, 16, 30, 0.6), rgba(4, 10, 18, 0.7));
+            transition: all 0.2s;
+            border-radius: 16px;
+        }
+        
+        .table-pro tbody tr:hover {
+            background: linear-gradient(90deg, rgba(45, 168, 255, 0.1), rgba(45, 168, 255, 0.05));
+            transform: scale(1.008);
+            box-shadow: 0 4px 12px rgba(45, 168, 255, 0.08);
+        }
+        
+        .table-pro td {
+            padding: 12px 6px;
+            color: #E2EDF7;
+            font-size: 0.7rem;
+            vertical-align: middle;
+            border: none;
+        }
+        
+        @media (min-width: 768px) {
+            .table-pro td { padding: 14px 10px; font-size: 0.8rem; }
+        }
+        
+        .btn-premium {
+            background: rgba(45, 168, 255, 0.12);
+            border: 1px solid rgba(45, 168, 255, 0.3);
+            color: #8CC9F0;
+            border-radius: 40px;
+            padding: 8px 22px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-premium:hover {
+            background: linear-gradient(135deg, #0f3050, #1a5580);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(45, 168, 255, 0.2);
+        }
+        
+        .btn-fab {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #0f3050, #1a5580);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 28px;
+            font-weight: 800;
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1050;
+            transition: all 0.3s;
+        }
+        
+        .btn-fab:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #144070, #2A6A9A);
+            box-shadow: 0 4px 12px rgba(45, 168, 255, 0.3);
+        }
+        
+        .input-search {
+            background: rgba(2, 6, 14, 0.9);
+            border: 1px solid rgba(45, 168, 255, 0.2);
+            border-radius: 40px;
+            padding: 8px 18px;
+            color: #ffffff;
+            font-size: 0.75rem;
+        }
+        
+        @media (min-width: 768px) {
+            .input-search { padding: 10px 22px; font-size: 0.8rem; }
+        }
+        
+        .input-search:focus {
+            border-color: rgba(45, 168, 255, 0.5);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(45, 168, 255, 0.15);
+            background: rgba(4, 10, 18, 0.95);
+        }
+        
+        canvas {
+            max-height: 200px;
+            width: 100% !important;
+        }
+        
+        @media (min-width: 768px) {
+            canvas { max-height: 220px; }
+        }
+        
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+            background: #4AAFD0;
+            box-shadow: 0 0 6px rgba(74, 175, 208, 0.5);
+            animation: blink 2s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #03070f; }
+        ::-webkit-scrollbar-thumb { background: #2d8eff; border-radius: 10px; }
+        
+        h1 { font-size: 1.3rem !important; letter-spacing: -0.5px; }
+        @media (min-width: 768px) { h1 { font-size: 1.9rem !important; } }
+        
+        .chart-container {
+            min-height: 200px;
+        }
+        
+        .progress {
+            background: rgba(0, 40, 60, 0.3);
+            border-radius: 30px;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #2d8eff, #6CB4DC);
+            border-radius: 30px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #8AACCA;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .chart-title {
+            font-size: 0.7rem;
+            color: #8CC9F0;
+            text-align: center;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .auto-refresh-badge {
+            background: linear-gradient(135deg, rgba(45, 168, 255, 0.12), rgba(45, 168, 255, 0.05));
+            border: 1px solid rgba(45, 168, 255, 0.2);
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 0.65rem;
+            color: #8CC9F0;
+        }
+        
+        .header-text h1 span {
+            font-size: 0.7rem;
+            background: linear-gradient(135deg, #0f2840, #112a44);
+            color: #8CC9F0;
+            padding: 5px 14px;
+            border-radius: 40px;
+            margin-left: 10px;
+            border: 1px solid rgba(45, 168, 255, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-glass">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <img class="logo" alt="Safety Wolves" 
+                     src="https://apexlab.neocities.org/WhatsApp%20Image%202026-05-14%20at%207.47.25%20AM.jpeg" 
+                     onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2790%27 fill=%27%231d526b%27/%3E%3Ctext x=%27100%27 y=%27130%27 text-anchor=%27middle%27 fill=%27%23e0f0ff%27 font-size=%2770%27 font-weight=%27bold%27%3ESW%3C/text%3E%3C/svg%3E'">
+                <div class="header-text">
+                    <h1 class="text-white fw-bold mb-0">SAFETY <span style="color: #8CC9F0;">WOLVES</span> <span>EHS CONTROL</span></h1>
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                        <span class="status-dot"></span>
+                        <span class="text-secondary small" id="estadoConexion">Sincronizado</span>
+                        <span class="text-secondary mx-1">•</span>
+                        <span class="text-secondary small" id="timestampActual">Cargando...</span>
+                        <span class="auto-refresh-badge ms-2" id="autoRefreshInfo">
+                            <i class="bi bi-arrow-repeat"></i> Auto-refresh: 30s
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn-premium" onclick="enviarWhatsApp()">
+                    <i class="bi bi-whatsapp"></i> <span class="d-none d-sm-inline"> Alerta</span>
+                </button>
+                <button class="btn-premium" onclick="enviarCorreo()">
+                    <i class="bi bi-envelope-paper"></i> <span class="d-none d-sm-inline"> Reporte</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    
+    <!-- TARJETAS KPI -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="stat-card text-center">
+                <i class="bi bi-people-fill fs-1 text-info opacity-75"></i>
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="text-secondary small text-uppercase fw-semibold">Total Colaboradores</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card text-center" style="border-left-color: #6CB4DC;">
+                <i class="bi bi-building-fill fs-1 text-info opacity-75"></i>
+                <div class="stat-number" id="empresaCount">0</div>
+                <div class="text-secondary small text-uppercase fw-semibold">Empresas activas</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card text-center" style="border-left-color: #5FE0A0;">
+                <i class="bi bi-shield-check fs-1 text-success opacity-75"></i>
+                <div class="stat-number" id="vigentesCount">0</div>
+                <div class="text-secondary small text-uppercase fw-semibold">Documentos Vigentes</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card text-center" style="border-left-color: #FF7A7A;">
+                <i class="bi bi-exclamation-octagon fs-1 text-danger opacity-75"></i>
+                <div class="stat-number" id="vencidosCount">0</div>
+                <div class="text-secondary small text-uppercase fw-semibold">Vencidos / Críticos</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BLOQUES CON GRÁFICAS -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="glass p-3 bloque-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="text-white mb-0"><i class="bi bi-compass-fill"></i> BLOQUE NORTE</h4>
+                    <span class="badge-norte"><i class="bi bi-snow2"></i> NORTE</span>
+                </div>
+                <div class="row text-center mb-3">
+                    <div class="col-6">
+                        <div class="display-6 fw-bold" id="norteTotal" style="color:#8CC9F0; font-size:2rem;">0</div>
+                        <small class="text-secondary">Empleados</small>
+                    </div>
+                    <div class="col-6">
+                        <div class="display-6 fw-bold" id="norteVigentes" style="color:#5FE0A0; font-size:2rem;">0</div>
+                        <small class="text-secondary">Vigentes</small>
+                    </div>
+                </div>
+                <div class="progress mb-3" style="height: 8px;">
+                    <div class="progress-bar" id="norteProgress" style="width: 0%"></div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartNorte" height="150"></canvas>
+                </div>
+                <div class="chart-title">📊 Distribución por empresa - Zona Norte</div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="glass p-3 bloque-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="text-white mb-0"><i class="bi bi-umbrella-fill"></i> BLOQUE SUR</h4>
+                    <span class="badge-sur"><i class="bi bi-sun"></i> SUR</span>
+                </div>
+                <div class="row text-center mb-3">
+                    <div class="col-6">
+                        <div class="display-6 fw-bold" id="surTotal" style="color:#6CD4C0; font-size:2rem;">0</div>
+                        <small class="text-secondary">Empleados</small>
+                    </div>
+                    <div class="col-6">
+                        <div class="display-6 fw-bold" id="surVigentes" style="color:#5FE0A0; font-size:2rem;">0</div>
+                        <small class="text-secondary">Vigentes</small>
+                    </div>
+                </div>
+                <div class="progress mb-3" style="height: 8px;">
+                    <div class="progress-bar" id="surProgress" style="width: 0%; background: linear-gradient(90deg, #6CD4C0, #5FE0A0);"></div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartSur" height="150"></canvas>
+                </div>
+                <div class="chart-title">📊 Distribución por empresa - Zona Sur</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA DE PERSONAL -->
+    <div class="glass p-0 overflow-hidden">
+        <div class="d-flex flex-wrap justify-content-between align-items-center p-3 gap-2 border-bottom" style="border-color: rgba(45, 168, 255, 0.12);">
+            <span class="fw-bold text-white small"><i class="bi bi-table"></i> INVENTARIO DE PERSONAL</span>
+            <div class="d-flex flex-wrap gap-2">
+                <input type="text" id="searchInput" class="input-search" placeholder="🔍 Buscar nombre, folio, empresa...">
+                <select id="filtroBloque" class="input-search" style="width: auto;">
+                    <option value="">📌 Todos los bloques</option>
+                    <option value="NORTE">❄️ NORTE</option>
+                    <option value="SUR">☀️ SUR</option>
+                </select>
+                <select id="filtroEmpresa" class="input-search" style="width: auto;">
+                    <option value="">🏢 Todas las empresas</option>
+                </select>
+                <select id="filtroPuesto" class="input-search" style="width: auto;">
+                    <option value="">📋 Todos los puestos</option>
+                </select>
+                <button class="btn-premium" onclick="limpiarFiltros()">
+                    <i class="bi bi-eraser-fill"></i> Limpiar
+                </button>
+            </div>
+        </div>
+        <div class="table-responsive" style="max-height: 550px; overflow-y: auto;">
+            <table class="table-pro">
+                <thead>
+                    <tr>
+                        <th>#</th><th>FOLIO</th><th>NOMBRE</th><th>PUESTO</th><th>BLOQUE</th><th>EMPRESA</th><th>INGRESO</th><th>ESTATUS DOC</th><th>VENCIMIENTO</th><th>EXPEDIENTE</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaBody">
+                    <tr><td colspan="10" class="text-center py-5"><i class="bi bi-database-slash"></i> Cargando datos...</td</tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<button class="btn-fab" onclick="cargarDatos(true)">
+    <i class="bi bi-arrow-repeat"></i> Refrescar datos
+</button>
+
+<script>
+    // ============================================================
+    // CONFIGURACIÓN GLOBAL
+    // ============================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbyiX7PW3mIXGZCdeMKvlT4BVrSv9WQ9EYG7-o-GGgqgIlc7c0hWsHpkA5ESrPOxckgJ/exec";
+    
+    const WHATSAPP_NUMERO = "528124049622";
+    const EMAIL_DESTINO = "perez021297@gmail.com";
+    
+    let datosGlobales = [];
+    let chartNorte = null;
+    let chartSur = null;
+    let autoRefreshInterval = null;
+    let contadorRefresh = 0;
+    
+    // ============================================================
+    // FUNCIÓN PARA NORMALIZAR BLOQUE (SOLO NORTE O SUR)
+    // ============================================================
+    function normalizarBloque(bloque) {
+        if (!bloque) return "SUR";
+        var bloqueStr = bloque.toString().toUpperCase().trim();
+        if (bloqueStr.includes("NORTE")) return "NORTE";
+        if (bloqueStr.includes("SUR")) return "SUR";
+        return "SUR";
+    }
+    
+    // ============================================================
+    // UTILERIA FECHAS
+    // ============================================================
+    function formatearFecha(fechaStr) {
+        if (!fechaStr || fechaStr === "") return null;
+        try {
+            if (typeof fechaStr === 'string' && fechaStr.includes('/')) {
+                let partes = fechaStr.split('/');
+                if (partes.length === 3) {
+                    let año = partes[2];
+                    if (año.length === 2) año = "20" + año;
+                    return new Date(año, partes[1]-1, partes[0]);
+                }
+            }
+            let fecha = new Date(fechaStr);
+            return isNaN(fecha.getTime()) ? null : fecha;
+        } catch(e) { return null; }
+    }
+    
+    function calcularEstado(fechaVencimiento) {
+        if (!fechaVencimiento || fechaVencimiento === "") return { estado: "S/FECHA", clase: "badge-por-vencer" };
+        let hoy = new Date(); hoy.setHours(0,0,0,0);
+        let fecha = formatearFecha(fechaVencimiento);
+        if (!fecha) return { estado: "INVÁLIDO", clase: "badge-vencido" };
+        let diff = (fecha - hoy) / (1000*60*60*24);
+        if (diff < 0) return { estado: "VENCIDO", clase: "badge-vencido" };
+        if (diff <= 30) return { estado: "POR VENCER", clase: "badge-por-vencer" };
+        return { estado: "VIGENTE", clase: "badge-vigente" };
+    }
+    
+    function limpiarFiltros() {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("filtroBloque").value = "";
+        document.getElementById("filtroEmpresa").value = "";
+        document.getElementById("filtroPuesto").value = "";
+        renderizarTabla();
+    }
+    
+    // ============================================================
+    // CARGA DESDE APPS SCRIPT
+    // ============================================================
+    async function cargarDatos(manual = false) {
+        const estadoSpan = document.getElementById("estadoConexion");
+        const timestampSpan = document.getElementById("timestampActual");
+        
+        if (manual) {
+            estadoSpan.innerHTML = '<i class="bi bi-arrow-repeat spinner-border spinner-border-sm"></i> Actualizando...';
+        }
+        
+        try {
+            const response = await fetch(`${API_URL}?t=${Date.now()}`);
+            const data = await response.json();
+            console.log("📦 Datos recibidos:", data);
+            
+            let trabajadores = [];
+            if (data && data.data && Array.isArray(data.data)) trabajadores = data.data;
+            else if (Array.isArray(data)) trabajadores = data;
+            else if (data && Array.isArray(data.results)) trabajadores = data.results;
+            else throw new Error("Formato inesperado de datos");
+            
+            datosGlobales = [];
+            
+            for (let i = 0; i < trabajadores.length; i++) {
+                let row = trabajadores[i];
+                
+                let nombre = row.nombre_completo || row.Nombre || row.nombre || row["Nombre completo"] || "";
+                let empresa = row.empresa || row.Empresa || row.cliente || row["Nombre de la empresa"] || "";
+                let folio = row.folio || row.Folio || row.numero_empleado || row.id_registro || `F-${1000 + i}`;
+                let fechaIngreso = row.fecha_ingreso || row.FechaIngreso || row.ingreso || row["Fecha de ingreso"] || "";
+                let fechaVencimiento = row.fecha_vencimiento || row.Vencimiento || row.fecha_expiracion || row["Fecha de vencimiento"] || "";
+                let puesto = row.puesto || row.Puesto || row.cargo || row["Puesto del Trabajador"] || "OPERATIVO";
+                let pdfUrl = row.pdf_url || row.link_expediente || row.URL || row["Subir expediente (PDF)"] || "";
+                
+                let bloqueOriginal = row.bloque || row.Bloque || row.region || row["BLOQUE"] || "";
+                let bloque = normalizarBloque(bloqueOriginal);
+                
+                if (!nombre || nombre === "" || !empresa || empresa === "") continue;
+                
+                datosGlobales.push({
+                    folio: folio,
+                    nombre: nombre,
+                    empresa: empresa,
+                    fechaIngreso: fechaIngreso,
+                    fechaVencimiento: fechaVencimiento,
+                    bloque: bloque,
+                    puesto: (puesto && puesto !== "") ? puesto : "OPERATIVO",
+                    pdfUrl: pdfUrl || ""
+                });
+            }
+            
+            console.log(`✅ Registros válidos: ${datosGlobales.length}`);
+            
+            if (datosGlobales.length === 0) {
+                mostrarVacio();
+                estadoSpan.innerHTML = '<i class="bi bi-check-circle-fill"></i> Sin datos válidos';
+                return;
+            }
+            
+            actualizarEstadisticas();
+            actualizarBloques();
+            actualizarFiltros();
+            renderizarTabla();
+            
+            contadorRefresh++;
+            estadoSpan.innerHTML = '<i class="bi bi-plug-fill"></i> Conectado · API OK';
+            timestampSpan.innerHTML = `${new Date().toLocaleTimeString('es-MX')} (auto #${contadorRefresh})`;
+            
+        } catch(e) {
+            console.error("❌ Error:", e);
+            document.getElementById("tablaBody").innerHTML = `</table><td colspan="10" class="text-center text-danger py-4">
+                ⚠️ ${e.message}<br><small>Verifica la URL del Web App</small>
+            </td></tr>`;
+            estadoSpan.innerHTML = '<i class="bi bi-exclamation-triangle-fill text-danger"></i> Error API';
+        }
+    }
+    
+    function mostrarVacio() {
+        document.getElementById("tablaBody").innerHTML = `<tr><td colspan="10" class="text-center py-5">
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <h5>No hay registros válidos</h5>
+                <p class="small">Los registros deben contener al menos nombre y empresa.</p>
+            </div>
+        </td></tr>`;
+        document.getElementById("totalCount").innerText = "0";
+        document.getElementById("empresaCount").innerText = "0";
+        document.getElementById("vigentesCount").innerText = "0";
+        document.getElementById("vencidosCount").innerText = "0";
+        document.getElementById("norteTotal").innerText = "0";
+        document.getElementById("surTotal").innerText = "0";
+        document.getElementById("norteVigentes").innerText = "0";
+        document.getElementById("surVigentes").innerText = "0";
+        document.getElementById("norteProgress").style.width = "0%";
+        document.getElementById("surProgress").style.width = "0%";
+        
+        if (chartNorte) chartNorte.destroy();
+        if (chartSur) chartSur.destroy();
+    }
+    
+    function actualizarEstadisticas() {
+        document.getElementById("totalCount").innerText = datosGlobales.length;
+        const empresasUnicas = new Set(datosGlobales.map(p => p.empresa).filter(e => e && e !== ""));
+        document.getElementById("empresaCount").innerText = empresasUnicas.size;
+        
+        let vigentes = 0, vencidos = 0;
+        datosGlobales.forEach(p => {
+            let { estado } = calcularEstado(p.fechaVencimiento);
+            if (estado === "VIGENTE") vigentes++;
+            else if (estado === "VENCIDO") vencidos++;
+        });
+        document.getElementById("vigentesCount").innerText = vigentes;
+        document.getElementById("vencidosCount").innerText = vencidos;
+    }
+    
+    function actualizarBloques() {
+        const norte = datosGlobales.filter(p => p.bloque === "NORTE");
+        const sur = datosGlobales.filter(p => p.bloque === "SUR");
+        
+        document.getElementById("norteTotal").innerText = norte.length;
+        document.getElementById("surTotal").innerText = sur.length;
+        
+        const norteVig = norte.filter(p => calcularEstado(p.fechaVencimiento).estado === "VIGENTE").length;
+        const surVig = sur.filter(p => calcularEstado(p.fechaVencimiento).estado === "VIGENTE").length;
+        
+        document.getElementById("norteVigentes").innerText = norteVig;
+        document.getElementById("surVigentes").innerText = surVig;
+        
+        const nortePorc = norte.length ? Math.round((norteVig / norte.length) * 100) : 0;
+        const surPorc = sur.length ? Math.round((surVig / sur.length) * 100) : 0;
+        
+        document.getElementById("norteProgress").style.width = `${nortePorc}%`;
+        document.getElementById("surProgress").style.width = `${surPorc}%`;
+        
+        // Gráfico NORTE
+        let empresasNorte = {};
+        norte.forEach(p => { 
+            if(p.empresa && p.empresa !== "") {
+                empresasNorte[p.empresa] = (empresasNorte[p.empresa] || 0) + 1;
+            }
+        });
+        
+        if (chartNorte) chartNorte.destroy();
+        const ctxN = document.getElementById('chartNorte').getContext('2d');
+        const labelsNorte = Object.keys(empresasNorte);
+        const dataNorte = Object.values(empresasNorte);
+        
+        if (labelsNorte.length > 0) {
+            chartNorte = new Chart(ctxN, {
+                type: 'bar',
+                data: {
+                    labels: labelsNorte,
+                    datasets: [{
+                        label: 'Personal',
+                        data: dataNorte,
+                        backgroundColor: '#2d8eff',
+                        borderRadius: 8,
+                        barPercentage: 0.7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#8AACCA', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0a1a2f', titleColor: '#8CC9F0', bodyColor: '#E2EDF7' }
+                    },
+                    scales: {
+                        y: { ticks: { color: '#8AACCA', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { ticks: { color: '#8AACCA', rotation: 25, font: { size: 9 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+        
+        // Gráfico SUR
+        let empresasSur = {};
+        sur.forEach(p => { 
+            if(p.empresa && p.empresa !== "") {
+                empresasSur[p.empresa] = (empresasSur[p.empresa] || 0) + 1;
+            }
+        });
+        
+        if (chartSur) chartSur.destroy();
+        const ctxS = document.getElementById('chartSur').getContext('2d');
+        const labelsSur = Object.keys(empresasSur);
+        const dataSur = Object.values(empresasSur);
+        
+        if (labelsSur.length > 0) {
+            chartSur = new Chart(ctxS, {
+                type: 'bar',
+                data: {
+                    labels: labelsSur,
+                    datasets: [{
+                        label: 'Personal',
+                        data: dataSur,
+                        backgroundColor: '#6CD4C0',
+                        borderRadius: 8,
+                        barPercentage: 0.7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#8AACCA', font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#0a1a2f', titleColor: '#6CD4C0', bodyColor: '#E2EDF7' }
+                    },
+                    scales: {
+                        y: { ticks: { color: '#8AACCA', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { ticks: { color: '#8AACCA', rotation: 25, font: { size: 9 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+    }
+    
+    function actualizarFiltros() {
+        let empresasSet = new Set(datosGlobales.map(p => p.empresa).filter(e => e && e !== ""));
+        let selectEmp = document.getElementById("filtroEmpresa");
+        let valActual = selectEmp.value;
+        selectEmp.innerHTML = '<option value="">🏢 Todas las empresas</option>';
+        Array.from(empresasSet).sort().forEach(e => {
+            selectEmp.innerHTML += `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`;
+        });
+        if(valActual && empresasSet.has(valActual)) selectEmp.value = valActual;
+        
+        let puestosSet = new Set(datosGlobales.map(p => p.puesto).filter(p => p && p !== ""));
+        let selectPuesto = document.getElementById("filtroPuesto");
+        let valP = selectPuesto.value;
+        selectPuesto.innerHTML = '<option value="">📋 Todos los puestos</option>';
+        Array.from(puestosSet).sort().forEach(p => {
+            selectPuesto.innerHTML += `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`;
+        });
+        if(valP && puestosSet.has(valP)) selectPuesto.value = valP;
+    }
+    
+    function renderizarTabla() {
+        let busqueda = document.getElementById("searchInput").value.toLowerCase();
+        let bloqueF = document.getElementById("filtroBloque").value;
+        let empresaF = document.getElementById("filtroEmpresa").value;
+        let puestoF = document.getElementById("filtroPuesto").value;
+        
+        let filtrados = datosGlobales.filter(p => {
+            let matchBusq = (!busqueda || 
+                p.nombre.toLowerCase().includes(busqueda) || 
+                (p.folio || "").toLowerCase().includes(busqueda) || 
+                p.empresa.toLowerCase().includes(busqueda));
+            let matchBloq = (!bloqueF || p.bloque === bloqueF);
+            let matchEmp = (!empresaF || p.empresa === empresaF);
+            let matchPuesto = (!puestoF || p.puesto === puestoF);
+            return matchBusq && matchBloq && matchEmp && matchPuesto;
+        });
+        
+        if(filtrados.length === 0) { 
+            document.getElementById("tablaBody").innerHTML = `<tr><td colspan="10" class="text-center py-5">
+                <div class="empty-state">
+                    <i class="bi bi-search"></i>
+                    <p>🔎 No hay coincidencias con los filtros aplicados</p>
+                </div>
+            </td></tr>`;
+            return; 
+        }
+        
+        let html = "";
+        filtrados.forEach((p, idx) => {
+            let { estado, clase } = calcularEstado(p.fechaVencimiento);
+            let bloqueClass = p.bloque === "NORTE" ? "badge-norte" : "badge-sur";
+            let bloqueIcon = p.bloque === "NORTE" ? "❄️" : "☀️";
+            let fechaIng = p.fechaIngreso ? (p.fechaIngreso.split('T')[0] || p.fechaIngreso) : "---";
+            let fechaVenc = p.fechaVencimiento ? (p.fechaVencimiento.split('T')[0] || p.fechaVencimiento) : "---";
+            let pdfUrlOk = p.pdfUrl && p.pdfUrl !== "" && p.pdfUrl !== "SIN PDF" && (p.pdfUrl.includes("http") || p.pdfUrl.includes("drive"));
+            let pdfHtml = pdfUrlOk ? `<a href="${p.pdfUrl}" target="_blank" class="btn btn-sm btn-outline-info rounded-pill px-2" style="font-size:0.6rem;"><i class="bi bi-file-earmark-pdf"></i> PDF</a>` : `<span class="text-muted">—</span>`;
+            
+            html += `<tr>
+                <td>${idx + 1}</td>
+                <td><span class="folio-badge">${escapeHtml(p.folio)}</span></td>
+                <td><strong>${escapeHtml(p.nombre)}</strong></td>
+                <td><span class="badge-puesto">${escapeHtml(p.puesto)}</span></td>
+                <td><span class="${bloqueClass}">${bloqueIcon} ${p.bloque}</span></td>
+                <td>${escapeHtml(p.empresa)}</td>
+                <td>${escapeHtml(fechaIng)}</td>
+                <td><span class="${clase}">${estado}</span></td>
+                <td>${escapeHtml(fechaVenc)}</td>
+                <td>${pdfHtml}</td>
+            </tr>`;
+        });
+        document.getElementById("tablaBody").innerHTML = html;
+    }
+    
+    function enviarWhatsApp() {
+        let vencidos = datosGlobales.filter(p => calcularEstado(p.fechaVencimiento).estado === "VENCIDO");
+        if(vencidos.length === 0) { alert("✅ Sin vencimientos activos"); return; }
+        let msg = "🔴 *SAFETY WOLVES - DOCUMENTOS VENCIDOS* 🔴\n━━━━━━━━━━━━━━━━━━\n";
+        msg += `📅 ${new Date().toLocaleDateString('es-MX')} | Total: ${vencidos.length}\n\n`;
+        vencidos.slice(0,12).forEach((p,i) => {
+            msg += `${i+1}. *${p.nombre}* | ${p.empresa}\n   📄 ${p.puesto} | Vence: ${p.fechaVencimiento}\n`;
+        });
+        if(vencidos.length>12) msg += `\n... +${vencidos.length-12} más.`;
+        window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+    
+    function enviarCorreo() {
+        let vencidos = datosGlobales.filter(p => calcularEstado(p.fechaVencimiento).estado === "VENCIDO");
+        if(vencidos.length===0){ alert("✅ Sin documentos vencidos"); return; }
+        let tabla = "<table border='1' style='border-collapse:collapse;'><tr style='background:#2d8eff;'><th>Nombre</th><th>Empresa</th><th>Puesto</th><th>Vencimiento</th></tr>";
+        vencidos.forEach(p => tabla += `<tr><td>${escapeHtml(p.nombre)}</td><td>${escapeHtml(p.empresa)}</td><td>${escapeHtml(p.puesto)}</td><td style='color:#FF7A7A'>${p.fechaVencimiento}</td></tr>`);
+        tabla += "</table>";
+        let body = `<html><body style='font-family:Arial'><h2 style='color:#2d8eff'>⚠️ Alerta Safety Wolves</h2><p>Documentos vencidos: ${vencidos.length}</p>${tabla}</body></html>`;
+        window.open(`mailto:${EMAIL_DESTINO}?subject=Alertas Vencimiento&body=${encodeURIComponent(body)}`, '_blank');
+    }
+    
+    function escapeHtml(str) { 
+        if(!str) return ''; 
+        return String(str).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); 
+    }
+    
+    function iniciarAutoRefresh() {
+        if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+        autoRefreshInterval = setInterval(() => {
+            console.log("🔄 Auto-refresh automático...");
+            cargarDatos(false);
+        }, 30000);
+    }
+    
+    document.getElementById("searchInput").addEventListener("keyup", () => renderizarTabla());
+    document.getElementById("filtroBloque").addEventListener("change", () => renderizarTabla());
+    document.getElementById("filtroEmpresa").addEventListener("change", () => renderizarTabla());
+    document.getElementById("filtroPuesto").addEventListener("change", () => renderizarTabla());
+    
+    cargarDatos(false);
+    iniciarAutoRefresh();
+</script>
+</body>
+</html>

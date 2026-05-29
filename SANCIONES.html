@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SAFETY WOLVES · Centro de Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            background: radial-gradient(circle at 15% 20%, #07111f, #03070f);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(45, 168, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(45, 168, 255, 0.03) 1px, transparent 1px);
+            background-size: 45px 45px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 20% 30%, rgba(45, 168, 255, 0.05), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .main-header {
+            background: linear-gradient(145deg, rgba(8, 16, 30, 0.95), rgba(3, 7, 15, 0.98));
+            border: 1px solid rgba(45, 168, 255, 0.25);
+            border-radius: 30px;
+            padding: 20px 35px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(45, 168, 255, 0.6), rgba(255, 165, 0, 0.6), rgba(45, 168, 255, 0.6), transparent);
+        }
+
+        .header-logo-area {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title {
+            flex: 1;
+        }
+
+        .header-title h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF, #9ACDED, #4A9FD0, #FFA500, #FF6B35);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .header-title h1 span {
+            background: linear-gradient(135deg, #FFA500, #FF6B35);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header-title p {
+            color: #8AACCA;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        .status-badge {
+            background: linear-gradient(135deg, rgba(12, 28, 48, 0.95), rgba(8, 18, 32, 0.95));
+            border: 1px solid rgba(45, 168, 255, 0.3);
+            padding: 10px 22px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 8px #4ade80;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .status-text {
+            color: #AAD4F0;
+            font-size: 0.85rem;
+        }
+
+        /* TARJETAS DE MÓDULOS */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 35px;
+            transition: opacity 0.3s ease;
+        }
+
+        .module-card {
+            background: linear-gradient(145deg, rgba(8, 16, 30, 0.85), rgba(3, 7, 15, 0.92));
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 40px 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(45, 168, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #FFA500, #FF6B35, transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .module-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 165, 0, 0.4);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .module-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .module-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #B0D4F0;
+            margin-bottom: 12px;
+        }
+
+        .module-description {
+            color: #8AACCA;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        .module-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #FFA500, #FF6B35);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .module-card:hover .module-btn {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+        }
+
+        /* DASHBOARD */
+        .dashboard-container {
+            display: none;
+            background: rgba(3, 7, 15, 0.5);
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid rgba(45, 168, 255, 0.1);
+            height: 65vh;
+            min-height: 550px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .dashboard-container.active {
+            display: block;
+        }
+
+        .dashboard-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #f5f5f5;
+        }
+
+        .dashboard-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            background: rgba(8, 16, 30, 0.95);
+            padding: 25px 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(45, 168, 255, 0.2);
+        }
+
+        .dashboard-loader .spinner {
+            width: 45px;
+            height: 45px;
+            border: 3px solid rgba(45, 168, 255, 0.2);
+            border-top-color: #FFA500;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .close-dashboard {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(0,0,0,0.6);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 20;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-dashboard:hover {
+            background: #FF6B35;
+            transform: scale(1.1);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            font-size: 0.7rem;
+            color: #7A9FC0;
+            border-top: 1px solid rgba(45, 168, 255, 0.1);
+        }
+
+        @media (max-width: 900px) {
+            .header-title h1 { font-size: 2rem; }
+            .module-title { font-size: 1.3rem; }
+            .modules-grid { gap: 20px; }
+            .dashboard-container { height: 60vh; }
+        }
+
+        @media (max-width: 600px) {
+            .header-title h1 { font-size: 1.4rem; }
+            .module-icon { font-size: 2.5rem; }
+            .module-btn { padding: 8px 20px; font-size: 0.8rem; }
+            .status-badge { padding: 6px 14px; }
+            .status-text { font-size: 0.65rem; }
+            .dashboard-container { height: 55vh; }
+            .close-dashboard { width: 30px; height: 30px; font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="main-header">
+        <div class="header-logo-area">
+            <div class="header-title">
+                <h1>SAFETY <span>WOLVES</span></h1>
+                <p>EHS CONTROL CENTER · SISTEMA INTEGRADO DE GESTIÓN</p>
+            </div>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                <div class="status-text" id="timeStatus">Sistemas Activos</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TARJETAS DE MÓDULOS -->
+    <div class="modules-grid" id="modulesGrid">
+        <div class="module-card" data-modulo="ingreso">
+            <div class="module-icon">📋</div>
+            <div class="module-title">Registro de Personal</div>
+            <div class="module-description">Control de ingreso, gestión de personal y documentación</div>
+            <button class="module-btn">Acceder →</button>
+        </div>
+
+        <div class="module-card" data-modulo="fuerza">
+            <div class="module-icon">👷</div>
+            <div class="module-title">Fuerza de Trabajo</div>
+            <div class="module-description">Control de asistencia diaria y monitoreo en tiempo real</div>
+            <button class="module-btn">Acceder →</button>
+        </div>
+
+        <div class="module-card" data-modulo="sanciones">
+            <div class="module-icon">⚠️</div>
+            <div class="module-title">Sanciones de Personal</div>
+            <div class="module-description">Registro disciplinario, análisis por gravedad y seguimiento</div>
+            <button class="module-btn">Acceder →</button>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DEL DASHBOARD -->
+    <div id="dashboardContainer" class="dashboard-container">
+        <button class="close-dashboard" id="closeDashboard">✕</button>
+        <div id="dashboardLoader" class="dashboard-loader">
+            <div class="spinner"></div>
+            <p>Cargando módulo...</p>
+        </div>
+        <iframe id="dashboardIframe" class="dashboard-iframe" src=""></iframe>
+    </div>
+
+    <footer>
+        SAFETY WOLVES · Sistema Integral de Gestión · Datos en tiempo real
+    </footer>
+</div>
+
+<script>
+    const MODULOS = {
+        ingreso: { titulo: 'Registro de Personal', url: 'https://celadon-yeot-14bae6.netlify.app/' },
+        fuerza: { titulo: 'Fuerza de Trabajo', url: 'https://zesty-taffy-631b7d.netlify.app/' },
+        sanciones: { titulo: 'Sanciones de Personal', url: 'https://luxury-pothos-5a22d0.netlify.app/' }
+    };
+
+    const dashboardContainer = document.getElementById('dashboardContainer');
+    const dashboardIframe = document.getElementById('dashboardIframe');
+    const dashboardLoader = document.getElementById('dashboardLoader');
+
+    function abrirDashboard(modulo) {
+        const datos = MODULOS[modulo];
+        if (!datos) return;
+
+        dashboardLoader.style.display = 'block';
+        dashboardIframe.style.display = 'none';
+        dashboardIframe.src = datos.url;
+        dashboardContainer.classList.add('active');
+        
+        const modulesGrid = document.getElementById('modulesGrid');
+        modulesGrid.style.opacity = '0';
+        setTimeout(() => { modulesGrid.style.display = 'none'; }, 300);
+        
+        document.getElementById('timeStatus').innerHTML = `Cargando ${datos.titulo}...`;
+    }
+
+    function cerrarDashboard() {
+        dashboardContainer.classList.remove('active');
+        dashboardIframe.src = '';
+        dashboardIframe.style.display = 'block';
+        dashboardLoader.style.display = 'block';
+        
+        const modulesGrid = document.getElementById('modulesGrid');
+        modulesGrid.style.display = 'grid';
+        setTimeout(() => { modulesGrid.style.opacity = '1'; }, 50);
+        
+        document.getElementById('timeStatus').innerHTML = `Sistemas Activos · ${new Date().toLocaleTimeString()}`;
+    }
+
+    dashboardIframe.onload = function() {
+        dashboardLoader.style.display = 'none';
+        dashboardIframe.style.display = 'block';
+        const moduloActual = Object.keys(MODULOS).find(key => MODULOS[key].url === dashboardIframe.src);
+        const nombreModulo = moduloActual ? MODULOS[moduloActual].titulo : 'Módulo';
+        document.getElementById('timeStatus').innerHTML = `${nombreModulo} · ${new Date().toLocaleTimeString()}`;
+    };
+
+    document.querySelectorAll('.module-card').forEach(card => {
+        const btn = card.querySelector('.module-btn');
+        const modulo = card.dataset.modulo;
+        btn.addEventListener('click', (e) => { e.stopPropagation(); abrirDashboard(modulo); });
+        card.addEventListener('click', () => { abrirDashboard(modulo); });
+    });
+
+    document.getElementById('closeDashboard').addEventListener('click', cerrarDashboard);
+
+    setInterval(() => {
+        if (!dashboardContainer.classList.contains('active')) {
+            document.getElementById('timeStatus').innerHTML = `Sistemas Activos · ${new Date().toLocaleTimeString()}`;
+        }
+    }, 1000);
+</script>
+</body>
+</html>
